@@ -1,0 +1,171 @@
+
+.form-page {
+  min-height: 100vh;
+  padding: 45px 20px;
+  background: linear-gradient(135deg, #e8f5ef, #e9f5f5);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  font-family: "Segoe UI", sans-serif;
+}
+
+.form-card {
+  width: 100%;
+  max-width: 760px;
+  padding: 38px;
+  background: #ffffff;
+  border: 1px solid #e1eee8;
+  border-radius: 20px;
+  box-shadow: 0 15px 45px rgba(19, 73, 57, 0.10);
+}
+
+.form-card h2 {
+  color: #124d40;
+  font-size: 29px;
+  font-weight: 750;
+  margin-bottom: 9px;
+}
+
+.form-card > p {
+  color: #82958c;
+  font-size: 14px;
+  margin-bottom: 28px;
+}
+
+.form-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.form-card label {
+  color: #315b4d;
+  font-size: 13px;
+  font-weight: 700;
+  margin-top: 10px;
+}
+
+.form-card input:not([type="file"]),
+.form-card select,
+.form-card textarea {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid #dce9e2;
+  border-radius: 10px;
+  background: #f8fbf9;
+  color: #24483b;
+  outline: none;
+  font-size: 14px;
+  transition: .2s;
+}
+
+.form-card input:focus,
+.form-card select:focus,
+.form-card textarea:focus {
+  border-color: #0b9877;
+  background: white;
+  box-shadow: 0 0 0 4px rgba(11, 152, 119, .09);
+}
+
+.form-card textarea {
+  min-height: 125px;
+  resize: vertical;
+}
+
+.form-card input[type="file"] {
+  width: 100%;
+  padding: 16px;
+  background: #f0f8f4;
+  border: 1px dashed #9bcab6;
+  border-radius: 10px;
+  color: #547466;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.form-card button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  padding: 14px 18px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(110deg, #087f65, #10a486);
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: .25s;
+}
+
+.form-card button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(8, 127, 101, .2);
+}
+
+.form-card button:disabled {
+  opacity: .65;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.form-card button[type="button"] {
+  align-self: flex-start;
+  background: #e5f5ed;
+  color: #087f65;
+  border: 1px solid #b8e2ce;
+}
+
+.form-card button[type="button"]:hover {
+  background: #d5eee2;
+}
+
+.form-card > p:last-child {
+  margin-top: 18px;
+  color: #087f65;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  .form-page {
+    padding: 20px 12px;
+  }
+
+  .form-card {
+    padding: 23px 18px;
+  }
+
+  .form-card h2 {
+    font-size: 24px;
+  }
+}
+
+.incident-map {
+  width: 100%;
+  height: 350px;
+  margin: 15px 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #ddd;
+}
+
+.incident-map .leaflet-container {
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.incident-map .leaflet-control-attribution {
+  font-size: 10px;
+}
+
+.location-details {
+  margin: 10px 0;
+  
+  border-radius: 8px;
+  background: #f1edff;
+  color: #49358a;
+  overflow-wrap: anywhere;
+}

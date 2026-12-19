@@ -1,0 +1,102 @@
+
+category,description,priority
+fire,Fire spreading through an occupied residential building,critical
+fire,People trapped inside a burning house,critical
+fire,Smoke and flames spreading through a crowded public building,critical
+fire,Fire threatening nearby houses and residents,critical
+accident,Multiple people seriously injured in a road collision,critical
+accident,Person trapped inside a severely damaged vehicle,critical
+accident,Vehicle collision causing immediate danger to pedestrians,critical
+electricity,Person receiving an electric shock from exposed wiring,critical
+electricity,Live high voltage wire fallen across a public road,critical
+electricity,Electrical fire creating an immediate threat to residents,critical
+water,Major gas leak reported near occupied apartments,critical
+building,Residential building partially collapsed with people inside,critical
+flood,People trapped inside houses due to rapidly rising floodwater,critical
+flood,Floodwater entering occupied buildings and trapping residents,critical
+drainage,Open deep manhole causing an immediate risk of people falling in,critical
+accident,Bus accident with passengers trapped inside,critical
+fire,Fire spreading rapidly through a market,critical
+electricity,Transformer explosion creating an immediate public safety threat,critical
+building,Wall collapse trapping a person,critical
+flood,Strong flood current carrying vehicles away,critical
+accident,Pedestrian seriously injured in a vehicle accident,critical
+fire,Large fire spreading towards a nearby school,critical
+electricity,Downed live power cable sparking near pedestrians,critical
+building,Structural collapse reported in an occupied building,critical
+water,Severe pipeline rupture flooding an occupied underground area,critical
+road,Deep pothole causing vehicles to swerve into oncoming traffic,high
+road,Large section of road collapsed and blocking traffic,high
+road,Severe road damage creating danger for two wheelers,high
+road,Several deep potholes reported on a busy highway,high
+accident,Frequent accidents reported at a damaged road junction,high
+drainage,Overflowing sewage spreading across a residential street,high
+drainage,Blocked main drainage line flooding several streets,high
+drainage,Open uncovered manhole on a busy pedestrian route,high
+flood,Heavy flooding blocking access to an important road,high
+flood,Rainwater flooding several residential streets,high
+electricity,Exposed electrical cable hanging above a busy footpath,high
+electricity,Damaged electric pole leaning towards a road,high
+water,Major water pipeline leakage flooding a busy street,high
+water,Water pipeline burst disrupting supply to several streets,high
+garbage,Large garbage pile blocking a public road,high
+garbage,Accumulated waste creating serious sanitation problems near a market,high
+streetlight,Several streetlights not working on a busy highway,high
+traffic,Traffic signal failure causing dangerous congestion at a junction,high
+traffic,Traffic signals malfunctioning at a major intersection,high
+building,Damaged public building wall with risk of falling debris,high
+drainage,Severe sewage overflow entering nearby houses,high
+water,Large water leakage causing road surface damage,high
+road,Deep cracks appearing across a heavily used road,high
+electricity,Damaged electrical pole with exposed wiring near shops,high
+flood,Water accumulation making a major road impassable,high
+road,Small pothole near the edge of a residential street,low
+road,Minor crack on a quiet pavement,low
+road,Small uneven patch on a footpath,low
+garbage,A few pieces of litter near a public dustbin,low
+garbage,Small amount of household waste left beside a bin,low
+garbage,One dustbin needs cleaning in a residential lane,low
+drainage,Minor blockage in a small roadside drain,low
+drainage,Slow drainage of rainwater in a small area,low
+drainage,Minor drain smell without overflow,low
+streetlight,One streetlight not working on a quiet lane,low
+streetlight,Streetlight cover is slightly damaged but the light works,low
+water,Slow dripping from a public water tap,low
+water,Small leakage from a garden water connection,low
+water,Minor dripping from a roadside pipe without flooding,low
+building,Small paint damage on an exterior public wall,low
+building,Minor crack on a non-structural boundary wall,low
+traffic,Faded road marking on a quiet street,low
+traffic,One damaged road sign on a low traffic lane,low
+road,Minor pavement surface wear near a park,low
+garbage,Small litter accumulation near a bus stop,low
+drainage,Minor debris inside a roadside drain,low
+streetlight,One streetlight flickering occasionally in a quiet area,low
+water,Small water leak from a public drinking water tap,low
+road,Small surface crack on a residential footpath,low
+garbage,One public waste bin is slightly overflowing,low
+road,Road surface has moderate cracks affecting vehicle comfort,medium
+road,Footpath tiles are damaged in a residential area,medium
+road,Small potholes reported at several points on a local street,medium
+road,Road markings have faded near a residential junction,medium
+garbage,Regular garbage collection has been delayed in one street,medium
+garbage,Several waste bins are not being emptied on schedule,medium
+garbage,Garbage accumulation reported near a neighbourhood park,medium
+drainage,Drain is partially blocked and water is draining slowly,medium
+drainage,Water is collecting near a roadside drain after rainfall,medium
+drainage,Drainage water is flowing slowly in a residential lane,medium
+streetlight,Streetlight not functioning near a residential crossing,medium
+streetlight,Two streetlights are not working in a neighbourhood,medium
+streetlight,Streetlight switches off intermittently in a public area,medium
+water,Irregular water supply reported in a residential neighbourhood,medium
+water,Slow leakage from a public pipeline without road flooding,medium
+water,Low water pressure reported by residents in one street,medium
+traffic,Traffic signal is not functioning properly at a local junction,medium
+traffic,Pedestrian crossing markings need repainting,medium
+traffic,Damaged speed breaker reported near a residential area,medium
+building,Minor plaster damage on a public building exterior,medium
+building,Small cracks observed on a public staircase requiring inspection,medium
+flood,Rainwater collecting in a small section of a residential street,medium
+flood,Waterlogging affecting movement in a neighbourhood lane,medium
+electricity,Power supply interruptions reported in one residential street,medium
+electricity,One electrical street pole has a damaged outer cover,medium

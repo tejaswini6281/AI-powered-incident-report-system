@@ -1,0 +1,42 @@
+
+category,description,priority
+fire,Fire spreading through a residential building,critical
+fire,People trapped inside a burning building,critical
+accident,Major accident with people trapped,critical
+electricity,Person receiving an electric shock,critical
+water,Gas leak creating immediate danger,critical
+building,Building collapse with people inside,critical
+flood,People trapped in rapidly rising flood water,critical
+fire,Large fire threatening nearby houses,critical
+accident,Severe collision with immediate danger to life,critical
+electricity,Live electrical wire causing immediate danger,critical
+road,Deep pothole causing repeated vehicle accidents,high
+drainage,Overflowing sewage entering residential streets,high
+water,Major water pipeline leakage flooding the road,high
+electricity,Exposed electric wire hanging over a public road,high
+flood,Heavy flooding blocking the main road,high
+road,Severe road damage making travel dangerous,high
+garbage,Large garbage accumulation blocking a public road,high
+streetlight,Multiple streetlights not working on a busy road,high
+drainage,Severe drainage blockage causing street flooding,high
+traffic,Traffic signal failure at a busy junction,high
+road,Small pothole on the roadside,low
+garbage,Small amount of garbage near a dustbin,low
+drainage,Minor blockage in a household drain,low
+streetlight,One streetlight not working in a quiet lane,low
+water,Small water leakage from a roadside tap,low
+road,Minor crack on the pavement,low
+garbage,Small litter near a public park,low
+drainage,Minor drainage smell without overflow,low
+road,Small uneven patch on a road without immediate danger,low
+water,Slow dripping from a public water tap,low
+road,Road surface has a few small cracks,medium
+garbage,Garbage collection has been delayed,medium
+drainage,Drain is partially blocked,medium
+streetlight,Streetlight is not functioning in a residential area,medium
+water,Water supply is irregular in the neighbourhood,medium
+road,Footpath is damaged and needs repair,medium
+traffic,Traffic signal is not functioning properly,medium
+garbage,Garbage bins are not being emptied regularly,medium
+drainage,Water is collecting near a roadside drain,medium
+water,Water is leaking slowly from a public pipeline,medium

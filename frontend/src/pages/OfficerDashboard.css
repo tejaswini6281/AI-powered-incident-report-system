@@ -1,0 +1,350 @@
+
+.officer-page {
+  min-height: 100vh;
+  padding: 30px 5%;
+  background: #f5f3ff;
+  color: #29243a;
+  font-family: Arial, sans-serif;
+}
+
+.officer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 25px;
+  background: #ffffff;
+  border: 1px solid #ece7fa;
+  border-radius: 16px;
+  box-shadow: 0 4px 18px rgba(65, 45, 110, 0.06);
+}
+
+.officer-header h1 {
+  color: #6846d8;
+  font-size: 23px;
+  letter-spacing: 1px;
+  margin: 0;
+}
+
+.officer-user {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.officer-user span {
+  font-weight: 600;
+}
+
+.officer-page button {
+  border: none;
+  border-radius: 9px;
+  padding: 11px 18px;
+  background: #6846d8;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.officer-page button:hover {
+  background: #5032b5;
+  transform: translateY(-1px);
+}
+
+.officer-page button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.officer-content {
+  padding-top: 32px;
+}
+
+.officer-content > h2 {
+  color: #30244c;
+  font-size: 25px;
+  margin-bottom: 8px;
+}
+
+.officer-subtitle {
+  color: #81798f;
+  margin-bottom: 24px;
+  line-height: 1.6;
+}
+
+.officer-refresh {
+  margin-bottom: 25px;
+}
+
+.officer-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 35px;
+}
+
+.officer-stat-card {
+  background: white;
+  padding: 23px;
+  border-radius: 15px;
+  border: 1px solid #ece7fa;
+  box-shadow: 0 4px 16px rgba(65, 45, 110, 0.05);
+}
+
+.officer-stat-card h3 {
+  color: #6846d8;
+  font-size: 30px;
+  margin: 0 0 8px;
+}
+
+.officer-stat-card p {
+  color: #81798f;
+  font-size: 14px;
+  margin: 0;
+}
+
+.officer-section-title {
+  margin-bottom: 18px;
+}
+
+.officer-incident-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.officer-incident-card {
+  background: white;
+  padding: 23px;
+  border: 1px solid #eae5f5;
+  border-radius: 16px;
+  box-shadow: 0 4px 18px rgba(65, 45, 110, 0.05);
+  overflow-wrap: anywhere;
+}
+
+.officer-incident-card h3 {
+  color: #392765;
+  margin: 0 0 14px;
+  font-size: 19px;
+}
+
+.officer-incident-card p {
+  color: #716a80;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 9px 0;
+}
+
+.officer-incident-card strong {
+  color: #393047;
+}
+
+.officer-card-action {
+  margin-top: 18px;
+}
+
+.officer-empty {
+  background: white;
+  padding: 25px;
+  border-radius: 13px;
+  color: #81798f;
+  text-align: center;
+}
+
+.officer-error {
+  color: #c43d54;
+  background: #fff0f2;
+  padding: 13px;
+  border-radius: 10px;
+}
+
+.officer-page .officer-status {
+  display: inline-block;
+  padding: 6px 11px;
+  border-radius: 20px;
+  background: #eee9ff;
+  color: #6846d8;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+@media (max-width: 850px) {
+  .officer-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .officer-incident-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 550px) {
+  .officer-page {
+    padding: 16px;
+  }
+
+  .officer-header {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 18px;
+  }
+
+  .officer-header h1 {
+    font-size: 20px;
+  }
+
+  .officer-user {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+
+  .officer-content {
+    padding-top: 24px;
+  }
+
+  .officer-content > h2 {
+    font-size: 21px;
+  }
+
+  .officer-stats {
+    gap: 11px;
+  }
+
+  .officer-stat-card {
+    padding: 16px;
+  }
+
+  .officer-stat-card h3 {
+    font-size: 25px;
+  }
+
+  .officer-incident-card {
+    padding: 18px;
+  }
+
+  .officer-page button {
+    min-height: 44px;
+  }
+}
+
+/* Officer Notifications */
+
+.officer-notification-wrapper {
+  position: relative;
+}
+
+.officer-notification-btn {
+  position: relative;
+  background: transparent;
+  border: none;
+  font-size: 22px;
+  cursor: pointer;
+  padding: 7px 10px;
+}
+
+.officer-notification-count {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 50px;
+  background: #e53935;
+  color: white;
+  font-size: 11px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.officer-notification-dropdown {
+  position: absolute;
+  top: 45px;
+  right: 0;
+  width: 340px;
+  max-height: 420px;
+  overflow-y: auto;
+  background: white;
+  color: #222;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+}
+
+.officer-notification-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 15px;
+  border-bottom: 1px solid #eee;
+}
+
+.officer-notification-heading h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.officer-notification-heading button,
+.officer-notification-footer button {
+  border: none;
+  background: none;
+  color: #2563eb;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.officer-notification-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.officer-notification-item {
+  padding: 13px 15px;
+  border-bottom: 1px solid #eee;
+}
+
+.officer-notification-item.unread {
+  background: #eff6ff;
+}
+
+.officer-notification-item p {
+  margin: 0 0 9px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.officer-notification-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.officer-notification-footer small {
+  color: #777;
+  font-size: 10px;
+}
+
+.officer-no-notifications {
+  padding: 20px;
+  text-align: center;
+  color: #777;
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .officer-notification-dropdown {
+    position: fixed;
+    top: 70px;
+    right: 10px;
+    left: 10px;
+    width: auto;
+  }
+}
