@@ -2,7 +2,6 @@
 import joblib
 from pathlib import Path
 
-# Load the trained ML model
 BASE_DIR = Path(__file__).resolve().parent
 MODEL_PATH = BASE_DIR / "priority_model.pkl"
 
@@ -16,22 +15,45 @@ except Exception as e:
 
 def detect_priority(category, description):
 
-    incident_text = f"{category} {description}".lower()
+    category_text = (category or "").strip().lower()
+    incident_text = f"{category_text} {description or ''}".lower()
+    emergency_categories = {
+    "fire",
+    "fire emergency",
+    "harassment",
+    "domestic violence"
+}
 
-    # Emergency safety overrides
+    if category.strip().lower() in emergency_categories:
+     return "critical"
+
+    # Emergency categories always receive critical priority
+    emergency_categories = {
+        "fire",
+        "fire emergency",
+        "harassment",
+        "domestic violence"
+    }
+
+    if category_text in emergency_categories:
+        return "critical"
+
+    # Emergency keyword overrides
     critical_keywords = [
         "fire", "life threatening", "trapped",
         "major accident", "building collapse",
         "electric shock", "gas leak",
         "live electric wire", "people injured",
         "person injured", "people are injured",
-        "fire is spreading"
+        "fire is spreading", "harassment",
+        "domestic violence", "physical assault",
+        "immediate danger"
     ]
 
     if any(word in incident_text for word in critical_keywords):
         return "critical"
 
-    # Fallback if ML model is unavailable
+    # Use trained ML model for other incidents
     if model is None:
         return rule_based_priority(incident_text)
 

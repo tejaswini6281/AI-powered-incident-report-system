@@ -6,7 +6,8 @@ from flask import (
     Blueprint,
     request,
     jsonify,
-    current_app
+    current_app,
+    send_from_directory
 )
 
 from flask_jwt_extended import (
@@ -387,7 +388,6 @@ def resolve_incident(incident_id):
 
         uploaded_file.save(file_path)
 
-        # Save resolution evidence.
         db.session.execute(
             text("""
                 INSERT INTO incident_resolutions
@@ -415,7 +415,6 @@ def resolve_incident(incident_id):
             }
         )
 
-        # Wait for citizen confirmation.
         db.session.execute(
             text("""
                 UPDATE incidents
@@ -425,7 +424,6 @@ def resolve_incident(incident_id):
             {"incident_id": incident_id}
         )
 
-        # Add status history.
         db.session.execute(
             text("""
                 INSERT INTO status_updates
@@ -452,7 +450,6 @@ def resolve_incident(incident_id):
             }
         )
 
-        # Notify the citizen.
         citizen_message = (
             f"Incident #{incident_id} has been marked as resolved. "
             "The officer has uploaded resolution evidence. "
@@ -498,3 +495,110 @@ def resolve_incident(incident_id):
         return jsonify({
             "message": "Unable to upload resolution evidence. Please try again."
         }), 500
+
+
+# =====================================================
+# HELPER: VERIFY ADMIN ACCESS
+# =====================================================
+
+def verify_admin_access():
+
+    admin_id = get_jwt_identity()
+
+    admin = db.session.execute(
+        text("""
+            SELECT role
+            FROM users
+            WHERE id = :admin_id
+            LIMIT 1
+        """),
+        {"admin_id": admin_id}
+    ).mappings().first()
+
+    return bool(admin and admin["role"] == "admin")
+
+
+# =====================================================
+# ADMIN: VIEW OFFICER RESOLUTION PHOTO
+# =====================================================
+
+@officer_incident_bp.route(
+    "/admin/incidents/<int:incident_id>/resolution-photo",
+    methods=["GET"]
+)
+@jwt_required()
+def admin_view_resolution_photo(incident_id):
+
+    if not verify_admin_access():
+        return jsonify({
+            "message": "Admin access required"
+        }), 403
+
+    resolution = db.session.execute(
+        text("""
+            SELECT resolution_photo
+            FROM incident_resolutions
+            WHERE incident_id = :incident_id
+            ORDER BY id DESC
+            LIMIT 1
+        """),
+        {"incident_id": incident_id}
+    ).mappings().first()
+
+    if not resolution or not resolution["resolution_photo"]:
+        return jsonify({
+            "message": "Resolution photo not found"
+        }), 404
+
+    filename = os.path.basename(
+        resolution["resolution_photo"]
+    )
+
+    return send_from_directory(
+        current_app.config["UPLOAD_FOLDER"],
+        filename,
+        as_attachment=False
+    )
+
+
+# =====================================================
+# ADMIN: VIEW CITIZEN FEEDBACK EVIDENCE
+# =====================================================
+
+@officer_incident_bp.route(
+    "/admin/incidents/<int:incident_id>/feedback-photo",
+    methods=["GET"]
+)
+@jwt_required()
+def admin_view_feedback_photo(incident_id):
+
+    if not verify_admin_access():
+        return jsonify({
+            "message": "Admin access required"
+        }), 403
+
+    feedback = db.session.execute(
+        text("""
+            SELECT evidence_photo
+            FROM incident_feedback
+            WHERE incident_id = :incident_id
+            ORDER BY id DESC
+            LIMIT 1
+        """),
+        {"incident_id": incident_id}
+    ).mappings().first()
+
+    if not feedback or not feedback["evidence_photo"]:
+        return jsonify({
+            "message": "Feedback photo not found"
+        }), 404
+
+    filename = os.path.basename(
+        feedback["evidence_photo"]
+    )
+
+    return send_from_directory(
+        current_app.config["UPLOAD_FOLDER"],
+        filename,
+        as_attachment=False
+    )

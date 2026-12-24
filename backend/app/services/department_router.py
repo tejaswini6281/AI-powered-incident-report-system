@@ -17,12 +17,15 @@ DEPARTMENT_KEYWORDS = {
         "road congestion"
     ],
     "Police Department": [
-        "theft", "crime", "harassment", "suspicious",
-        "public safety"
-    ],
-    "Fire and Emergency Services": [
-        "fire", "smoke", "burning", "fire accident"
-    ],
+    "theft", "crime", "harassment", "suspicious",
+    "public safety", "domestic violence",
+    "physical assault", "abuse"
+],
+
+"Fire and Emergency Services": [
+    "fire", "smoke", "burning", "fire accident",
+    "fire emergency", "building fire"
+],
     "Water Supply Department": [
         "water leakage", "water pipe", "water supply",
         "pipeline leak"

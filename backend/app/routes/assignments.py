@@ -1,6 +1,6 @@
 
 from flask import Blueprint, request, jsonify
-from flask_jwt_extended import jwt_required, get_jwt
+from flask_jwt_extended import jwt_required, get_jwt, get_jwt_identity
 from sqlalchemy import text
 
 from app import db
@@ -55,6 +55,7 @@ def assign_incident():
     if get_jwt().get("role") != "admin":
         return jsonify({"message": "Admin access required"}), 403
 
+    admin_id = get_jwt_identity()
     data = request.get_json() or {}
 
     incident_id = data.get("incident_id")
@@ -65,10 +66,9 @@ def assign_incident():
             "message": "Incident ID and department ID are required"
         }), 400
 
-    # FETCH INCIDENT DETAILS
     incident = db.session.execute(
         text("""
-            SELECT id, title, ward_id, category
+            SELECT id, title, ward_id, category, status
             FROM incidents
             WHERE id = :id
         """),
@@ -83,7 +83,6 @@ def assign_incident():
             "message": "Incident has no detected ward. Cannot assign automatically."
         }), 400
 
-    # FETCH DEPARTMENT
     department = db.session.execute(
         text("SELECT id, name FROM departments WHERE id = :id"),
         {"id": department_id}
@@ -92,7 +91,6 @@ def assign_incident():
     if not department:
         return jsonify({"message": "Department not found"}), 404
 
-    # VERIFY DEPARTMENT IS MAPPED TO THIS WARD AND CATEGORY
     valid_mapping = db.session.execute(
         text("""
             SELECT id
@@ -116,7 +114,6 @@ def assign_incident():
             "message": "This department is not authorized for this incident category in the reported ward."
         }), 403
 
-    # CHECK EXISTING ASSIGNMENT
     existing = db.session.execute(
         text("""
             SELECT id
@@ -133,7 +130,7 @@ def assign_incident():
 
     try:
 
-        # CREATE INCIDENT ASSIGNMENT
+        # CREATE ASSIGNMENT
         db.session.execute(
             text("""
                 INSERT INTO assignments (incident_id, department_id)
@@ -155,10 +152,33 @@ def assign_incident():
             {"incident_id": incident_id}
         )
 
-        # -----------------------------------------
-        # NOTIFY MATCHING OFFICERS
-        # -----------------------------------------
+        # RECORD STATUS TIMESTAMP FOR ESCALATION TIMER
+        db.session.execute(
+            text("""
+                INSERT INTO status_updates
+                (
+                    incident_id,
+                    updated_by,
+                    status,
+                    remarks,
+                    created_at
+                )
+                VALUES
+                (
+                    :incident_id,
+                    :admin_id,
+                    'assigned',
+                    'Incident assigned to department by admin.',
+                    NOW()
+                )
+            """),
+            {
+                "incident_id": incident_id,
+                "admin_id": admin_id
+            }
+        )
 
+        # NOTIFY MATCHING OFFICERS
         notification_message = (
             f"New incident assigned: {incident['title']} "
             f"(Incident ID: {incident_id}). "
@@ -170,15 +190,12 @@ def assign_incident():
             text("""
                 INSERT INTO notifications
                     (user_id, message, is_read, created_at)
-
                 SELECT
                     u.id,
                     :message,
                     FALSE,
                     NOW()
-
                 FROM users u
-
                 WHERE u.role = 'officer'
                   AND u.department_id = :department_id
                   AND u.ward_id = :ward_id
@@ -192,7 +209,6 @@ def assign_incident():
 
         notified_officers = max(notification_result.rowcount, 0)
 
-        # SAVE ASSIGNMENT AND NOTIFICATIONS TOGETHER
         db.session.commit()
 
         return jsonify({
@@ -206,5 +222,13 @@ def assign_incident():
         }), 200
 
     except Exception:
+
         db.session.rollback()
-        raise
+
+        current_app.logger.exception(
+            "Admin incident assignment failed"
+        )
+
+        return jsonify({
+            "message": "Unable to assign incident. Please try again."
+        }), 500

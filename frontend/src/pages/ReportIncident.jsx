@@ -1,6 +1,6 @@
 
 import "./ReportIncident.css";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiRequest } from "../services/api";
 
@@ -8,11 +8,11 @@ import {
   MapContainer,
   TileLayer,
   CircleMarker,
+  useMap,
   useMapEvents
 } from "react-leaflet";
 
 import "leaflet/dist/leaflet.css";
-
 
 const categoryValues = {
   "Pothole / Road Damage": "pothole",
@@ -22,13 +22,28 @@ const categoryValues = {
   "Water Leakage": "water leakage",
   "Fire Emergency": "fire",
   "Traffic Issue": "traffic",
+  Harassment: "harassment",
+  "Domestic Violence": "domestic violence",
   Other: "other",
 };
 
+const DEFAULT_CENTER = [17.4900, 78.5600];
+
+// Updates the map whenever GPS or search changes the selected location.
+function MapViewUpdater({ center }) {
+  const map = useMap();
+
+  useEffect(() => {
+    if (center) {
+      map.setView(center, 16);
+    }
+  }, [center, map]);
+
+  return null;
+}
 
 // Map click handler and selected location marker.
 function LocationPicker({ onSelect, position }) {
-
   useMapEvents({
     click(e) {
       onSelect(e.latlng.lat, e.latlng.lng);
@@ -41,7 +56,7 @@ function LocationPicker({ onSelect, position }) {
       radius={9}
       pathOptions={{
         color: "#ffffff",
-        fillColor: "#6846d8",
+        fillColor: "#087f65",
         fillOpacity: 1,
         weight: 3
       }}
@@ -49,9 +64,7 @@ function LocationPicker({ onSelect, position }) {
   ) : null;
 }
 
-
 export default function ReportIncident() {
-
   const navigate = useNavigate();
 
   const [form, setForm] = useState({
@@ -71,18 +84,125 @@ export default function ReportIncident() {
   const [locationLoading, setLocationLoading] = useState(false);
   const [locationAccuracy, setLocationAccuracy] = useState(null);
 
-  // Initial map location: Kapra, Hyderabad.
-  const [mapCenter, setMapCenter] = useState([
-    17.4900,
-    78.5600
-  ]);
+  const [locationName, setLocationName] = useState("");
+  const [locationSearch, setLocationSearch] = useState("");
+  const [searchResults, setSearchResults] = useState([]);
+  const [searchingLocation, setSearchingLocation] = useState(false);
 
+  const [mapCenter, setMapCenter] = useState(DEFAULT_CENTER);
 
   // -----------------------------------------
-  // MANUAL MAP LOCATION SELECTION
+  // REVERSE GEOCODING: COORDINATES TO ADDRESS
   // -----------------------------------------
 
-  const selectMapLocation = (latitude, longitude) => {
+  const lookupAddress = async (latitude, longitude) => {
+    setLocationName("Finding location name...");
+
+    try {
+      const params = new URLSearchParams({
+        format: "jsonv2",
+        lat: String(latitude),
+        lon: String(longitude),
+        zoom: "18",
+        addressdetails: "1"
+      });
+
+      const response = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?${params}`
+      );
+
+      if (!response.ok) {
+        throw new Error("Address lookup failed.");
+      }
+
+      const result = await response.json();
+
+      const address =
+        result.display_name || "Location name unavailable";
+
+      setLocationName(address);
+      return address;
+
+    } catch (error) {
+      setLocationName("Location name unavailable");
+      return "";
+    }
+  };
+
+  // -----------------------------------------
+  // MAP LOCATION SELECTION
+  // -----------------------------------------
+
+  const selectMapLocation = async (latitude, longitude) => {
+    setForm((prev) => ({
+      ...prev,
+      latitude: String(latitude),
+      longitude: String(longitude)
+    }));
+
+    setMapCenter([latitude, longitude]);
+    setLocationAccuracy(null);
+    setSearchResults([]);
+
+    setMessage("Map location selected. Retrieving address...");
+
+    await lookupAddress(latitude, longitude);
+
+    setMessage("Incident location selected successfully.");
+  };
+
+  // -----------------------------------------
+  // SEARCH FOR A LOCATION
+  // -----------------------------------------
+
+  const searchForLocation = async (e) => {
+    e.preventDefault();
+
+    if (!locationSearch.trim()) {
+      setMessage("Please enter an area, street or landmark to search.");
+      return;
+    }
+
+    setSearchingLocation(true);
+    setSearchResults([]);
+    setMessage("");
+
+    try {
+      const params = new URLSearchParams({
+        format: "jsonv2",
+        q: locationSearch.trim(),
+        limit: "5",
+        addressdetails: "1",
+        countrycodes: "in"
+      });
+
+      const response = await fetch(
+        `https://nominatim.openstreetmap.org/search?${params}`
+      );
+
+      if (!response.ok) {
+        throw new Error("Location search failed. Please try again.");
+      }
+
+      const results = await response.json();
+
+      if (!results.length) {
+        setMessage("No matching locations found. Try another search.");
+        return;
+      }
+
+      setSearchResults(results);
+
+    } catch (error) {
+      setMessage(error.message || "Unable to search for this location.");
+    } finally {
+      setSearchingLocation(false);
+    }
+  };
+
+  const chooseSearchResult = (result) => {
+    const latitude = Number(result.lat);
+    const longitude = Number(result.lon);
 
     setForm((prev) => ({
       ...prev,
@@ -90,20 +210,20 @@ export default function ReportIncident() {
       longitude: String(longitude)
     }));
 
+    setMapCenter([latitude, longitude]);
+    setLocationName(result.display_name);
     setLocationAccuracy(null);
+    setSearchResults([]);
+    setLocationSearch("");
 
-    setMessage(
-      "Incident location selected successfully from the map."
-    );
+    setMessage("Location selected successfully.");
   };
-
 
   // -----------------------------------------
   // IMAGE AND VIDEO UPLOAD + AI ANALYSIS
   // -----------------------------------------
 
   const handleMediaChange = async (e) => {
-
     const file = e.target.files?.[0] || null;
 
     setMedia(file);
@@ -115,11 +235,9 @@ export default function ReportIncident() {
     const isVideo = file.type.startsWith("video/");
 
     if (!isImage && !isVideo) {
-
       setMessage("Please select a valid image or video.");
       setMedia(null);
       e.target.value = "";
-
       return;
     }
 
@@ -128,7 +246,6 @@ export default function ReportIncident() {
       : 50 * 1024 * 1024;
 
     if (file.size > maxSize) {
-
       setMessage(
         isImage
           ? "Please select an image smaller than 10 MB."
@@ -137,48 +254,39 @@ export default function ReportIncident() {
 
       setMedia(null);
       e.target.value = "";
-
       return;
     }
 
-
     // Validate video duration.
     if (isVideo) {
-
       const videoUrl = URL.createObjectURL(file);
-
       const videoElement = document.createElement("video");
 
       videoElement.preload = "metadata";
       videoElement.src = videoUrl;
 
       const durationValid = await new Promise((resolve) => {
-
         videoElement.onloadedmetadata = () => {
           resolve(videoElement.duration <= 60);
         };
 
         videoElement.onerror = () => resolve(false);
-
       });
 
       URL.revokeObjectURL(videoUrl);
 
       if (!durationValid) {
-
         setMessage(
           "Please select a valid video of 60 seconds or less."
         );
 
         setMedia(null);
         e.target.value = "";
-
         return;
       }
     }
 
-
-    // Send image or video to AI analysis endpoint.
+    // AI analysis only runs when media is uploaded.
     setAnalyzing(true);
 
     setMessage(
@@ -188,9 +296,7 @@ export default function ReportIncident() {
     );
 
     try {
-
       const data = new FormData();
-
       data.append("media", file);
 
       const result = await apiRequest("/incidents/analyze", {
@@ -198,14 +304,11 @@ export default function ReportIncident() {
         body: data,
       });
 
-
       if (!result.analysis?.is_civic_issue) {
-
         setMessage(
           result.message ||
           "No clear civic issue identified. Please enter the details manually."
         );
-
         return;
       }
 
@@ -214,7 +317,6 @@ export default function ReportIncident() {
       const detectedCategory =
         categoryValues[analysis.category] || "other";
 
-
       setForm((prev) => ({
         ...prev,
         title: analysis.title || prev.title,
@@ -222,52 +324,37 @@ export default function ReportIncident() {
         description: analysis.description || prev.description,
       }));
 
-
       setMessage(
         `AI ${isImage ? "image" : "video"} analysis completed successfully! Please review the generated incident details.`
       );
 
     } catch (error) {
-
       setMessage(
         error.message ||
         "AI analysis failed. You can enter the incident details manually."
       );
-
     } finally {
-
       setAnalyzing(false);
-
     }
   };
-
 
   // -----------------------------------------
   // GET CURRENT GPS LOCATION
   // -----------------------------------------
 
   const getLocation = () => {
-
     setMessage("");
     setLocationLoading(true);
     setLocationAccuracy(null);
 
     if (!navigator.geolocation) {
-
-      setMessage(
-        "Your browser does not support GPS location."
-      );
-
+      setMessage("Your browser does not support GPS location.");
       setLocationLoading(false);
-
       return;
     }
 
-
     navigator.geolocation.getCurrentPosition(
-
-      (position) => {
-
+      async (position) => {
         const latitude = position.coords.latitude;
         const longitude = position.coords.longitude;
 
@@ -278,47 +365,31 @@ export default function ReportIncident() {
         }));
 
         setMapCenter([latitude, longitude]);
+        setLocationAccuracy(position.coords.accuracy);
+        setSearchResults([]);
 
-        setLocationAccuracy(
-          position.coords.accuracy
-        );
+        await lookupAddress(latitude, longitude);
 
-        setMessage(
-          "Your current GPS location was captured successfully."
-        );
-
+        setMessage("Your current GPS location was captured successfully.");
         setLocationLoading(false);
-
       },
 
-
       (error) => {
-
-        let errorMessage =
-          "Unable to identify your location.";
+        let errorMessage = "Unable to identify your location.";
 
         if (error.code === error.PERMISSION_DENIED) {
-
           errorMessage =
             "Location permission denied. Please allow location access in your browser.";
-
-        } else if (
-          error.code === error.POSITION_UNAVAILABLE
-        ) {
-
+        } else if (error.code === error.POSITION_UNAVAILABLE) {
           errorMessage =
             "Your current location is unavailable. Please check your device GPS.";
-
         } else if (error.code === error.TIMEOUT) {
-
           errorMessage =
             "Location request timed out. Please try again.";
-
         }
 
         setMessage(errorMessage);
         setLocationLoading(false);
-
       },
 
       {
@@ -326,86 +397,63 @@ export default function ReportIncident() {
         timeout: 20000,
         maximumAge: 0,
       }
-
     );
   };
-
 
   // -----------------------------------------
   // SUBMIT INCIDENT
   // -----------------------------------------
 
   const handleSubmit = async (e) => {
-
     e.preventDefault();
-
     setMessage("");
 
     if (analyzing) {
-
-      setMessage(
-        "Please wait until AI analysis is complete."
-      );
-
+      setMessage("Please wait until AI analysis is complete.");
       return;
     }
 
     if (!form.title.trim()) {
-
       setMessage("Please enter an incident title.");
-
       return;
     }
 
     if (!form.description.trim()) {
-
-      setMessage(
-        "Please enter an incident description."
-      );
-
+      setMessage("Please enter an incident description.");
       return;
     }
 
     if (!form.latitude || !form.longitude) {
-
       setMessage(
-        "Please share your current location or select a location on the map."
+        "Please share your current location or search/select a location on the map."
       );
-
       return;
     }
-
 
     setLoading(true);
 
     try {
-
       const data = new FormData();
 
       data.append("title", form.title.trim());
       data.append("description", form.description.trim());
       data.append("category", form.category);
-
       data.append("latitude", form.latitude);
       data.append("longitude", form.longitude);
 
+      // Media is optional.
       if (media) {
         data.append("media", media);
       }
-
 
       const result = await apiRequest("/incidents/", {
         method: "POST",
         body: data,
       });
 
-
-      // Prepare success message.
       const successMessage =
         `Incident reported successfully! ID: ${result.incident_id}. Priority: ${result.priority}. Ward: ${result.ward_name || "Not identified"}.`;
 
-
-      // Reset form after successful submission.
       setForm({
         title: "",
         description: "",
@@ -416,21 +464,17 @@ export default function ReportIncident() {
 
       setMedia(null);
       setLocationAccuracy(null);
+      setLocationName("");
+      setLocationSearch("");
+      setSearchResults([]);
+      setMapCenter(DEFAULT_CENTER);
 
-      setMapCenter([
-        17.4900,
-        78.5600
-      ]);
-
-      const fileInput =
-        document.getElementById("incident-media");
+      const fileInput = document.getElementById("incident-media");
 
       if (fileInput) {
         fileInput.value = "";
       }
 
-
-      // Navigate to Citizen Dashboard.
       navigate("/citizen", {
         state: {
           successMessage
@@ -438,40 +482,31 @@ export default function ReportIncident() {
       });
 
     } catch (error) {
-
       setMessage(error.message);
-
     } finally {
-
       setLoading(false);
-
     }
   };
-
 
   // -----------------------------------------
   // FRONTEND UI
   // -----------------------------------------
 
   return (
-
     <div className="form-page">
-
       <div className="form-card">
-
         <h2>Report an Incident</h2>
 
         <p>
           Help us make your community safer.
         </p>
 
-
         <form onSubmit={handleSubmit}>
+          {/* OPTIONAL MEDIA UPLOAD */}
 
-
-          {/* MEDIA UPLOAD */}
-
-          <label>Upload Photo or Video</label>
+          <label>
+            Upload Photo or Video <span className="optional-label">(Optional)</span>
+          </label>
 
           <input
             id="incident-media"
@@ -482,24 +517,22 @@ export default function ReportIncident() {
             disabled={analyzing || loading}
           />
 
+          <p className="field-hint">
+            You can report an incident without uploading any media.
+            If you upload a photo or video, AI can help generate the details.
+          </p>
 
           {media && (
-
             <p className="location-details">
               Selected file: {media.name}
             </p>
-
           )}
 
-
           {analyzing && (
-
             <div className="location-details">
               AI is analysing your media. Please wait...
             </div>
-
           )}
-
 
           {/* INCIDENT TITLE */}
 
@@ -513,10 +546,9 @@ export default function ReportIncident() {
                 title: e.target.value
               })
             }
-            placeholder="AI will generate a title, or enter one manually"
+            placeholder="Enter incident title"
             required
           />
-
 
           {/* CATEGORY */}
 
@@ -531,41 +563,17 @@ export default function ReportIncident() {
               })
             }
           >
-
-            <option value="pothole">
-              Pothole / Road Damage
-            </option>
-
-            <option value="garbage">
-              Garbage
-            </option>
-
-            <option value="drainage">
-              Drainage
-            </option>
-
-            <option value="streetlight">
-              Streetlight
-            </option>
-
-            <option value="water leakage">
-              Water Leakage
-            </option>
-
-            <option value="fire">
-              Fire Emergency
-            </option>
-
-            <option value="traffic">
-              Traffic Issue
-            </option>
-
-            <option value="other">
-              Other
-            </option>
-
+            <option value="pothole">Pothole / Road Damage</option>
+            <option value="garbage">Garbage</option>
+            <option value="drainage">Drainage</option>
+            <option value="streetlight">Streetlight</option>
+            <option value="water leakage">Water Leakage</option>
+            <option value="fire">Fire Emergency</option>
+            <option value="traffic">Traffic Issue</option>
+            <option value="harassment">Harassment</option>
+            <option value="domestic violence">Domestic Violence</option>
+            <option value="other">Other</option>
           </select>
-
 
           {/* DESCRIPTION */}
 
@@ -579,40 +587,90 @@ export default function ReportIncident() {
                 description: e.target.value
               })
             }
-            placeholder="AI will generate a description, or enter the details manually..."
+            placeholder="Describe the incident clearly..."
             required
           />
-
 
           {/* LOCATION */}
 
           <label>Incident Location</label>
 
-          <p className="location-details">
+          <p className="field-hint">
+            Search for a place, use your current GPS location, or select a point directly on the map.
           </p>
 
+          <div className="location-search">
+            <input
+              type="text"
+              value={locationSearch}
+              onChange={(e) => setLocationSearch(e.target.value)}
+              placeholder="Search area, street, landmark or address..."
+              aria-label="Search incident location"
+            />
+
+            <button
+              type="button"
+              onClick={searchForLocation}
+              disabled={searchingLocation || loading || !locationSearch.trim()}
+            >
+              {searchingLocation ? "Searching..." : "Search"}
+            </button>
+          </div>
+
+          {searchResults.length > 0 && (
+            <div className="location-results">
+              {searchResults.map((result, index) => (
+                <button
+                  type="button"
+                  className="location-result"
+                  key={`${result.place_id}-${index}`}
+                  onClick={() => chooseSearchResult(result)}
+                >
+                  <span className="result-pin">📍</span>
+                  <span>{result.display_name}</span>
+                </button>
+              ))}
+            </div>
+          )}
 
           <button
             type="button"
             onClick={getLocation}
             disabled={locationLoading || loading}
           >
-
             {locationLoading
               ? "Detecting Location..."
-              : "Share Current Location"}
-
+              : "Use My Current Location"}
           </button>
 
+          {/* SELECTED LOCATION NAME */}
 
-          <p className="location-details">
-          </p>
+          {form.latitude && form.longitude && (
+            <div className="location-details">
+              <strong>Selected Location</strong>
 
+              <p className="location-address">
+                {locationName || "Finding location name..."}
+              </p>
+
+              {locationAccuracy !== null && (
+                <p>
+                  GPS accuracy: approximately{" "}
+                  {Math.round(locationAccuracy)} metres
+                </p>
+              )}
+            </div>
+          )}
 
           {/* INTERACTIVE MAP */}
 
-          <div className="incident-map">
+          <label>Select Location on Map</label>
 
+          <p className="field-hint">
+            Tap anywhere on the map to select or adjust the incident location.
+          </p>
+
+          <div className="incident-map">
             <MapContainer
               center={mapCenter}
               zoom={13}
@@ -622,6 +680,7 @@ export default function ReportIncident() {
                 width: "100%"
               }}
             >
+              <MapViewUpdater center={mapCenter} />
 
               <TileLayer
                 attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -639,43 +698,8 @@ export default function ReportIncident() {
                     : null
                 }
               />
-
             </MapContainer>
-
           </div>
-
-
-          {/* SELECTED COORDINATES */}
-
-          {form.latitude && form.longitude && (
-
-            <div className="location-details">
-
-              <p>
-                <strong>Selected incident location</strong>
-              </p>
-
-              <p>
-                Latitude: {form.latitude}
-              </p>
-
-              <p>
-                Longitude: {form.longitude}
-              </p>
-
-              {locationAccuracy !== null && (
-
-                <p>
-                  GPS accuracy: approximately{" "}
-                  {Math.round(locationAccuracy)} metres
-                </p>
-
-              )}
-
-            </div>
-
-          )}
-
 
           {/* SUBMIT */}
 
@@ -687,29 +711,16 @@ export default function ReportIncident() {
               locationLoading
             }
           >
-
-            {loading
-              ? "Submitting..."
-              : "Submit Incident"}
-
+            {loading ? "Submitting..." : "Submit Incident"}
           </button>
-
-
         </form>
 
-
         {message && (
-
-          <p role="status">
+          <p role="status" aria-live="polite">
             {message}
           </p>
-
         )}
-
       </div>
-
     </div>
-
   );
-
 }

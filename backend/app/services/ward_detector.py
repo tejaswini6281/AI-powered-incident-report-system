@@ -4,6 +4,7 @@ import json
 from shapely.geometry import shape, Point
 from sqlalchemy import text
 
+from flask import current_app
 from app import db
 
 
@@ -26,15 +27,29 @@ def detect_ward(latitude, longitude):
         ).mappings().all()
 
         for ward in wards:
-            boundary = shape(json.loads(ward["boundary_geojson"]))
 
-            if boundary.is_valid and boundary.covers(point):
-                return {
-                    "ward_id": ward["id"],
-                    "ward_name": ward["name"]
-                }
+            try:
+                geojson = json.loads(ward["boundary_geojson"])
+                boundary = shape(geojson)
+
+                # Repair invalid ward boundaries.
+                if not boundary.is_valid:
+                    boundary = boundary.buffer(0)
+
+                if not boundary.is_empty and boundary.covers(point):
+                    return {
+                        "ward_id": ward["id"],
+                        "ward_name": ward["name"]
+                    }
+
+            except Exception:
+                current_app.logger.exception(
+                    "Invalid geometry for ward %s",
+                    ward["id"]
+                )
 
         return None
 
     except Exception:
+        current_app.logger.exception("Ward detection failed")
         return None

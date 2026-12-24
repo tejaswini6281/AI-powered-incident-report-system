@@ -11,7 +11,11 @@ from flask import (
     send_from_directory
 )
 
-from flask_jwt_extended import jwt_required, get_jwt_identity
+from flask_jwt_extended import (
+    jwt_required,
+    get_jwt_identity,
+    get_jwt
+)
 from werkzeug.utils import secure_filename
 from sqlalchemy import text
 
@@ -304,6 +308,31 @@ def create_incident():
         )
 
         incident_id = result.lastrowid
+        db.session.execute(
+    text("""
+        INSERT INTO status_updates
+        (
+            incident_id,
+            updated_by,
+            status,
+            remarks,
+            created_at
+        )
+        VALUES
+        (
+            :incident_id,
+            :user_id,
+            :status,
+            'Incident reported and initial status recorded.',
+            NOW()
+        )
+    """),
+    {
+        "incident_id": incident_id,
+        "user_id": user_id,
+        "status": incident_status
+    }
+)
 
         # ------------------------------------------
         # Create department assignment.
